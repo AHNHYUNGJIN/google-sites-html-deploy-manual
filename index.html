@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini & Google Sites 배포 가이드</title>
+    <!-- Google Fonts: Outfit & Pretendard -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090d16 0%, #05070c 100%);
+            --primary: #4f46e5;
+            --primary-glow: rgba(79, 70, 229, 0.4);
+            --secondary: #06b6d4;
+            --secondary-glow: rgba(6, 182, 212, 0.4);
+            --accent: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(15, 23, 42, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --card-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+            --font-outfit: 'Outfit', sans-serif;
+            --font-ko: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            font-family: var(--font-ko);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Radial background glow effects */
+        .glow-sphere {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .glow-1 {
+            top: 10%;
+            left: 10%;
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+        }
+        .glow-2 {
+            top: 50%;
+            right: 5%;
+            width: 500px;
+            height: 500px;
+            background: var(--secondary);
+        }
+        .glow-3 {
+            bottom: 10%;
+            left: 20%;
+            width: 450px;
+            height: 450px;
+            background: var(--accent);
+        }
+
+        /* Top Navigation Bar */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(9, 13, 22, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 4%;
+            transition: all 0.3s ease;
+        }
+        header.scrolled {
+            height: 70px;
+            background: rgba(9, 13, 22, 0.85);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-outfit);
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo i {
+            font-size: 1.6rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            transition: width 0.1s ease-out;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 180px 4% 100px 4%;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(79, 70, 229, 0.1);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: #a5b4fc;
+            margin-bottom: 24px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 40px auto;
+            font-weight: 300;
+        }
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 10px 20px -5px var(--primary-glow);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hero-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px -5px var(--primary-glow);
+        }
+
+        /* Overview Section */
+        .overview {
+            max-width: 1000px;
+            margin: 0 auto 100px auto;
+            padding: 0 4%;
+        }
+        .overview-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .overview h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .overview h2 i {
+            color: var(--secondary);
+        }
+        .overview-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+        .overview-step-box {
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .overview-step-box:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+        }
+        .overview-step-num {
+            font-family: var(--font-outfit);
+            font-size: 2rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.05);
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            line-height: 1;
+        }
+        .overview-step-box h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+        .overview-step-box p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        /* Timeline Container */
+        .timeline-section {
+            position: relative;
+            max-width: 1100px;
+            margin: 0 auto 100px auto;
+            padding: 0 4%;
+        }
+        /* Vertical line in timeline */
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            top: 40px;
+            bottom: 40px;
+            width: 2px;
+            background: linear-gradient(to bottom, 
+                var(--primary) 0%, 
+                var(--secondary) 50%, 
+                var(--accent) 100%);
+            transform: translateX(-50%);
+            opacity: 0.2;
+            z-index: 1;
+        }
+        /* Dynamic scroll-progress indicator line overlay */
+        .timeline-progress-line {
+            position: absolute;
+            left: 50%;
+            top: 40px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary), var(--accent));
+            transform: translateX(-50%);
+            z-index: 2;
+            height: 0%;
+            box-shadow: 0 0 10px var(--primary);
+            transition: height 0.1s linear;
+        }
+
+        /* Step Node Container */
+        .step-container {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 120px;
+            z-index: 3;
+        }
+        .step-container:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Alternating layouts */
+        .step-container.left {
+            flex-direction: row-reverse;
+        }
+
+        .step-card {
+            width: 45%;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(30px);
+            opacity: 0;
+        }
+        .step-card.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .step-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Image Display inside card */
+        .step-image-wrapper {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        .step-image-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .step-image-wrapper:hover img {
+            transform: scale(1.04);
+        }
+        .image-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .step-image-wrapper:hover .image-overlay {
+            opacity: 1;
+        }
+        .image-overlay i {
+            font-size: 1.5rem;
+            color: white;
+            background: var(--primary);
+            padding: 12px;
+            border-radius: 50%;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .step-image-wrapper:hover .image-overlay i {
+            transform: scale(1);
+        }
+
+        /* Step Node Circle (Middle) */
+        .step-node {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #090d16;
+            border: 2px solid #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 0 0 0px rgba(79, 70, 229, 0);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .step-node i {
+            font-size: 1rem;
+            color: var(--text-muted);
+            transition: all 0.5s ease;
+        }
+        .step-container.active .step-node {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+            background: var(--primary);
+        }
+        .step-container.active .step-node i {
+            color: white;
+        }
+
+        /* Step Contents styling */
+        .step-badge {
+            font-family: var(--font-outfit);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+        .step-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+        .step-desc {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Demo/Code Sandbox Section in timeline */
+        .code-sandbox {
+            background: #0b0f19;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .sandbox-header {
+            background: #111827;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .sandbox-title {
+            font-family: var(--font-outfit);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .copy-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: transparent;
+        }
+        .code-area {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85rem;
+            color: #a5b4fc;
+            white-space: pre;
+            text-align: left;
+        }
+
+        /* Spacer Card (Right/Left side) */
+        .step-space {
+            width: 45%;
+        }
+
+        /* Floating Lightbox (Image popup) */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 13, 22, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 85vh;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+            overflow: hidden;
+            transform: scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .lightbox.active .lightbox-content {
+            transform: scale(1);
+        }
+        .lightbox-img {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+        }
+        .lightbox-caption {
+            background: #111827;
+            padding: 15px 24px;
+            font-size: 1rem;
+            color: var(--text-main);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+        .lightbox-close:hover {
+            background: var(--primary);
+            border-color: transparent;
+            transform: rotate(90deg);
+        }
+
+        /* Right dot navigation */
+        .dot-nav {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .dot-item {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .dot-item.active {
+            background: var(--primary);
+            transform: scale(1.4);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .dot-tooltip {
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%) translateX(10px);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: white;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        .dot-item:hover .dot-tooltip {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* Bottom Footer */
+        footer {
+            background: rgba(9, 13, 22, 0.9);
+            border-top: 1px solid var(--glass-border);
+            padding: 60px 4% 40px 4%;
+            text-align: center;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .footer-logo {
+            font-family: var(--font-outfit);
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            color: white;
+        }
+        .footer-logo span {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .footer-desc {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+            font-size: 0.95rem;
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s ease;
+            font-size: 0.95rem;
+        }
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+        .copyright {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 30px;
+        }
+
+        /* Responsive Layouts */
+        @media (max-width: 900px) {
+            .timeline-line, .timeline-progress-line {
+                left: 30px;
+            }
+            .step-container {
+                flex-direction: column !important;
+                align-items: flex-start;
+                padding-left: 60px;
+                margin-bottom: 80px;
+            }
+            .step-card {
+                width: 100%;
+            }
+            .step-space {
+                display: none;
+            }
+            .step-node {
+                left: 30px;
+                transform: translateX(-50%);
+            }
+            .dot-nav {
+                display: none; /* Hide dot nav on mobile */
+            }
+            .hero h1 {
+                font-size: 2.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background glow shapes -->
+    <div class="glow-sphere glow-1"></div>
+    <div class="glow-sphere glow-2"></div>
+    <div class="glow-sphere glow-3"></div>
+
+    <!-- Header Navigation -->
+    <header id="header">
+        <div class="logo">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>GEMINI & GOOGLE SITES</span>
+        </div>
+        <div style="font-size: 0.9rem; font-weight: 600; color: var(--secondary);">
+            배포 매뉴얼 V1.0
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </header>
+
+    <!-- Hero Area -->
+    <section class="hero">
+        <div class="hero-badge">
+            <i class="fa-solid fa-rocket"></i> Web App Deploy Guide
+        </div>
+        <h1>HTML 코드에서 웹 배포까지,<br>가장 세련되고 완벽한 가이드</h1>
+        <p>Gemini Canvas로 손쉽게 코드를 생성하고, 구글 사이트 도구의 강력한 삽입 기능과 서버리스 호스팅을 활용하여 나만의 고성능 웹 애플리케이션을 즉시 전 세계에 서비스해보세요.</p>
+        <a href="#overview" class="hero-btn">
+            시작하기 <i class="fa-solid fa-arrow-down"></i>
+        </a>
+    </section>
+
+    <!-- Overview Section -->
+    <section class="overview" id="overview">
+        <div class="overview-card">
+            <h2><i class="fa-solid fa-list-check"></i> 배포 프로세스 개요</h2>
+            <p style="color: var(--text-muted); font-size: 1.05rem;">본 매뉴얼은 아래 3단계의 마일스톤에 맞춰 설계되었습니다. 단계별 절차를 준수하면 코딩 지식이 깊지 않아도 몇 분 만에 완벽한 웹앱을 런칭할 수 있습니다.</p>
+            
+            <div class="overview-steps">
+                <div class="overview-step-box">
+                    <span class="overview-step-num">01</span>
+                    <h3>플랫폼 환경 설정</h3>
+                    <p>구글 사이트 도구의 빈 프로젝트 캔버스를 준비하고 도구를 탐색합니다.</p>
+                </div>
+                <div class="overview-step-box">
+                    <span class="overview-step-num">02</span>
+                    <h3>Gemini 코드 생성</h3>
+                    <p>Gemini Canvas에서 고품질 HTML 코드를 작성하게 한 후 가져옵니다.</p>
+                </div>
+                <div class="overview-step-box">
+                    <span class="overview-step-num">03</span>
+                    <h3>코드 삽입 및 게시</h3>
+                    <p>구글 사이트에 소스코드를 이식하고 전 세계에 라이브 게시합니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Image Host Warning Callout -->
+    <section class="overview" style="margin-bottom: 40px; margin-top: -60px;">
+        <div class="overview-card" style="border: 1px dashed rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.03);">
+            <h3 style="font-size: 1.3rem; color: #f87171; display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <i class="fa-solid fa-triangle-exclamation"></i> 중요: 구글 사이트 도구 배포 시 이미지 엑박 방지 가이드
+            </h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                구글 사이트 도구의 보안 정책에 따라, 삽입되는 HTML 소스코드는 <strong>외부 호스팅 서버(iframe)</strong> 내에서 독자적으로 작동합니다. 
+                따라서 이미지 파일 경로를 로컬 상대 경로(<code style="background: rgba(255,255,255,0.05); padding: 2px 6px; border-radius: 4px; color: #a5b4fc;">./image.jpg</code>)로 지정하면 배포 후 이미지가 보이지 않는 <strong>엑스박스(엑박) 현상</strong>이 발생합니다.
+            </p>
+            <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                <div style="background: rgba(0,0,0,0.2); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.03);">
+                    <h4 style="font-size: 1rem; color: var(--secondary); margin-bottom: 6px;"><i class="fa-solid fa-cloud-arrow-up"></i> 해결방법 1: 웹 이미지 호스팅 활용</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        본 매뉴얼 이미지나 웹앱에 들어가는 이미지들을 <strong>GitHub Pages, Firebase Storage, Imgur</strong> 등 누구나 접근 가능한 공개 CDN에 업로드한 뒤, HTML 코드 내 주소를 절대 경로(<code style="color: #67e8f9;">https://domain.com/image.jpg</code>)로 변경하십시오.
+                    </p>
+                </div>
+                <div style="background: rgba(0,0,0,0.2); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.03);">
+                    <h4 style="font-size: 1rem; color: var(--accent); margin-bottom: 6px;"><i class="fa-solid fa-images"></i> 해결방법 2: 구글 사이트 자체 이미지 삽입</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        소스 코드 내부에 이미지를 억지로 바인딩하기보다, 구글 사이트 도구 자체의 <strong>[이미지] 업로드 기능</strong>을 통해 구글 클라우드에 직접 올리고, HTML 소스코드는 순수 기능(JS/CSS)만 렌더링하도록 구조를 나누는 것이 권장됩니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dot Navigation (Right) -->
+    <div class="dot-nav" id="dotNav"></div>
+
+    <!-- Timeline Steps -->
+    <section class="timeline-section" id="timeline">
+        <div class="timeline-line"></div>
+        <div class="timeline-progress-line" id="timelineProgressLine"></div>
+
+        <!-- 1단계 -->
+        <div class="step-container right" id="step1">
+            <div class="step-card">
+                <div class="step-badge">Step 01</div>
+                <h2 class="step-title">sites.google.com 주소 입력</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_2.jpg" alt="sites.google.com 주소 입력">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">주소 표시줄에 정확한 공식 주소인 <strong style="color: var(--primary-glow); color: #818cf8;">sites.google.com</strong>을 입력한 후 Enter 키를 눌러 접속합니다. 구글 계정으로의 로그인이 필요할 수 있습니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-globe"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 2단계 -->
+        <div class="step-container left" id="step2">
+            <div class="step-card">
+                <div class="step-badge">Step 02</div>
+                <h2 class="step-title">새 빈 사이트 시작</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_3.jpg" alt="새 빈 사이트 시작">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">구글 사이트 도구 대시보드 화면 상단의 '새 사이트 시작' 메뉴에서 알록달록한 플러스(+) 표시가 그려진 <strong style="color: var(--secondary);">빈 사이트</strong> 템플릿 카드를 클릭합니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-plus"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 3단계 -->
+        <div class="step-container right" id="step3">
+            <div class="step-card">
+                <div class="step-badge">Step 03</div>
+                <h2 class="step-title">웹 에디터 화면 인터페이스 확인</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_4.jpg" alt="웹 에디터 화면 인터페이스 확인">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">새로운 빈 프로젝트 편집 화면이 나타납니다. 오른쪽 사이드바에 위치한 <strong>[삽입]</strong> 탭 내의 '텍스트 상자', '이미지', <strong>'&lt;&gt; 삽입'</strong>, 'Drive' 등의 도구를 확인합니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-object-group"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 4단계 -->
+        <div class="step-container left" id="step4">
+            <div class="step-card">
+                <div class="step-badge">Step 04</div>
+                <h2 class="step-title">사이트 이름 및 헤더 텍스트 변경</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_5.jpg" alt="사이트 이름 및 헤더 텍스트 변경">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">왼쪽 상단의 '제목 없는 사이트' 및 메인 중앙의 '내 페이지 제목'을 제작하려는 대상인 <strong style="color: var(--secondary);">"타이머"</strong>로 변경하여 깔끔하고 직관적으로 헤더를 설정합니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-pen-to-square"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 5단계 -->
+        <div class="step-container right" id="step5">
+            <div class="step-card">
+                <div class="step-badge">Step 05</div>
+                <h2 class="step-title">Gemini Canvas에서 생성된 코드 복사</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_6.jpg" alt="Gemini Canvas에서 생성된 코드 복사">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">Gemini Canvas창(또는 채팅창)에서 "타이머를 만들어 줘."라고 프롬프트를 요청하여 완성도 높은 앱 코드를 빌드합니다. 이후 우측 상단의 <strong>[공유]</strong> 버튼을 누르고 <strong>[콘텐츠 복사]</strong>(또는 코드 영역의 복사 버튼)를 선택해 복사합니다.</p>
+                
+                <!-- Interactive Copy Box -->
+                <div class="code-sandbox">
+                    <div class="sandbox-header">
+                        <span class="sandbox-title"><i class="fa-solid fa-code"></i> sample_timer.html (바로 테스트하기)</span>
+                        <button class="copy-btn" id="btnCopyDemo"><i class="fa-regular fa-copy"></i> <span>복사하기</span></button>
+                    </div>
+                    <div class="code-area" id="codeDemo">&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;style&gt;
+    body { background: #0b0f19; color: #fff; text-align: center; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .timer-container { padding: 40px; border-radius: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    h1 { font-size: 4rem; margin: 20px 0; font-family: monospace; color: #6366f1; }
+    button { padding: 10px 24px; font-size: 1rem; border: none; border-radius: 8px; background: #6366f1; color: white; cursor: pointer; font-weight: bold; margin: 5px; }
+    button:hover { background: #4f46e5; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="timer-container"&gt;
+    &lt;h2&gt;Chrono Timer&lt;/h2&gt;
+    &lt;h1 id="display"&gt;05:00&lt;/h1&gt;
+    &lt;button onclick="startTimer()"&gt;시작&lt;/button&gt;
+    &lt;button onclick="resetTimer()"&gt;리셋&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+    let time = 300; let interval = null;
+    function startTimer() {
+      if (interval) return;
+      interval = setInterval(() =&gt; {
+        if(time &lt;= 0) { clearInterval(interval); interval = null; alert("타이머가 종료되었습니다!"); return; }
+        time--; updateDisplay();
+      }, 1000);
+    }
+    function resetTimer() { clearInterval(interval); interval = null; time = 300; updateDisplay(); }
+    function updateDisplay() {
+      let min = String(Math.floor(time / 60)).padStart(2, '0');
+      let sec = String(time % 60).padStart(2, '0');
+      document.getElementById('display').innerText = `${min}:${sec}`;
+    }
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+                </div>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-copy"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 6단계 -->
+        <div class="step-container left" id="step6">
+            <div class="step-card">
+                <div class="step-badge">Step 06</div>
+                <h2 class="step-title">'&lt;&gt; 삽입' 버튼 클릭</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_7.jpg" alt="삽입 버튼 클릭">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">구글 사이트 도구 편집기 우측 상단 '삽입' 패널에서 노란색 꺽쇠 모양이 돋보이는 <strong style="color: var(--secondary);">&lt;&gt; 삽입</strong> 버튼을 찾아 클릭합니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-arrow-pointer"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 7단계 -->
+        <div class="step-container right" id="step7">
+            <div class="step-card">
+                <div class="step-badge">Step 07</div>
+                <h2 class="step-title">'소스 코드' 탭 선택</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_8.jpg" alt="소스 코드 탭 선택">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">'웹에서 삽입' 팝업 창이 표시되면, 기본 선택되어 있는 'URL 사용' 탭 대신 우측의 <strong style="color: var(--primary-glow); color: #818cf8;">'소스 코드'</strong> 탭을 클릭하여 입력 모드를 전환합니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-keyboard"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 8단계 -->
+        <div class="step-container left" id="step8">
+            <div class="step-card">
+                <div class="step-badge">Step 08</div>
+                <h2 class="step-title">HTML 소스 코드 붙여넣기</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_9.jpg" alt="HTML 소스 코드 붙여넣기">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">'여기에 HTML 코드 입력' 텍스트 상자를 클릭한 다음, 복사해 두었던 타이머 앱 코드를 <strong>Ctrl + V</strong>(붙여넣기)한 후 우측 하단의 파란색 <strong style="color: var(--secondary);">[다음]</strong> 버튼을 누릅니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-paste"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 9단계 -->
+        <div class="step-container right" id="step9">
+            <div class="step-card">
+                <div class="step-badge">Step 09</div>
+                <h2 class="step-title">렌더링 미리보기 확인 후 삽입</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_10.jpg" alt="렌더링 미리보기 확인 후 삽입">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">코드에서 오류가 없다면, 팝업 창 내에 타이머 앱 화면이 임시로 렌더링되어 나타납니다. 화면이 이상 없이 잘 로드되는지 확인한 뒤 하단의 파란색 <strong style="color: var(--secondary);">[삽입]</strong> 버튼을 클릭합니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-square-check"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 10단계 -->
+        <div class="step-container left" id="step10">
+            <div class="step-card">
+                <div class="step-badge">Step 10</div>
+                <h2 class="step-title">최초 삽입된 요소 위치 확인</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_11.jpg" alt="최초 삽입된 요소 위치 확인">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">웹 에디터 본문 영역에 타이머 앱 요소가 작고 네모난 크기의 박스로 최초 삽입된 모습을 확인합니다. 현재 상태로는 전체 타이머 UI가 일부 잘려 보일 수 있습니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-grip-vertical"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 11단계 -->
+        <div class="step-container right" id="step11">
+            <div class="step-card">
+                <div class="step-badge">Step 11</div>
+                <h2 class="step-title">핸들 조절을 통한 앱 크기 조절</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_12.jpg" alt="핸들 조절을 통한 앱 크기 조절">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">삽입된 타이머 프레임을 마우스로 클릭하면 활성화되는 파란색 조절 앵커(핸들)를 외곽으로 넓게 드래그합니다. 타이머 디자인이 잘리지 않도록 충분한 높이와 폭을 조절하여 레이아웃을 센터로 맞춥니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-up-right-and-down-left-from-center"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 12단계 -->
+        <div class="step-container left" id="step12">
+            <div class="step-card">
+                <div class="step-badge">Step 12</div>
+                <h2 class="step-title">웹에 게시 정보 입력</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_13.jpg" alt="웹에 게시 정보 입력">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">에디터 우측 상단의 파란색 <strong>[게시]</strong> 버튼을 누릅니다. '웹에 게시' 창이 나타나면 원하는 영문 웹 주소(예: <strong style="color: var(--secondary);">timetmie4me</strong>)를 입력하고, 우측 체크마크 표시를 확인한 뒤 아래 <strong>[게시]</strong> 버튼을 누릅니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 13단계 -->
+        <div class="step-container right" id="step13">
+            <div class="step-card">
+                <div class="step-badge">Step 13</div>
+                <h2 class="step-title">게시된 사이트 링크 복사</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_14.jpg" alt="게시된 사이트 링크 복사">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">배포가 완료되면 상단 툴바의 '게시' 버튼 오른쪽에 드롭다운 화살표가 생깁니다. 그 왼쪽의 클립 모양 아이콘인 <strong style="color: var(--secondary);">'게시된 사이트 링크 복사'</strong> 버튼을 클릭하여 공유 가능한 라이브 URL을 클립보드에 복사합니다.</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-link"></i></div>
+            <div class="step-space"></div>
+        </div>
+
+        <!-- 14단계 -->
+        <div class="step-container left" id="step14">
+            <div class="step-card">
+                <div class="step-badge">Step 14</div>
+                <h2 class="step-title">실제 배포된 사이트 접속 검증</h2>
+                <div class="step-image-wrapper">
+                    <img src="./구글 사이트 도구로 html 코드 배포하는 방법_15.jpg" alt="실제 배포된 사이트 접속 검증">
+                    <div class="image-overlay">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </div>
+                </div>
+                <p class="step-desc">새 브라우저 탭을 열고 복사한 라이브 URL에 접속합니다. 우리가 Gemini를 이용해 생성하고 구글 사이트 도구를 통해 완벽하게 배포된 프리미엄 타이머 앱이 실시간 작동하는 역사적인 모습을 확인합니다!</p>
+            </div>
+            <div class="step-node"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="step-space"></div>
+        </div>
+    </section>
+
+    <!-- Floating Lightbox (For Image Popup) -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-close" id="lightboxClose"><i class="fa-solid fa-xmark"></i></div>
+        <div class="lightbox-content">
+            <img src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox%3D'0 0 1 1'%2F%3E" alt="Popup Image" class="lightbox-img" id="lightboxImg">
+            <div class="lightbox-caption">
+                <span id="lightboxCaptionText">Caption</span>
+                <span style="font-family: var(--font-outfit); font-size: 0.85rem; color: var(--secondary); font-weight: 600;" id="lightboxCaptionStep">STEP 01</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> <span>GEMINI & GOOGLE SITES</span>
+            </div>
+            <p class="footer-desc">구글 AI 솔루션과 노코드 호스팅 인프라의 결합으로 구현하는 초고속 마이크로 웹 애플리케이션 프로토타이핑 가이드북입니다.</p>
+            <div class="footer-links">
+                <a href="#overview">프로세스 개요</a>
+                <a href="#step1">1단계부터 보기</a>
+                <a href="https://sites.google.com" target="_blank">Google Sites 바로가기</a>
+            </div>
+            <div class="copyright">
+                &copy; 2026 Web Design Experts. All rights reserved. &bull; Created with premium aesthetics.
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Clipboard Copy Helper with Fallback for file:// or HTTP environments
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text);
+            } else {
+                return new Promise((resolve, reject) => {
+                    try {
+                        const textArea = document.createElement("textarea");
+                        textArea.value = text;
+                        textArea.style.position = "fixed";
+                        textArea.style.top = "0";
+                        textArea.style.left = "0";
+                        textArea.style.opacity = "0";
+                        document.body.appendChild(textArea);
+                        textArea.focus();
+                        textArea.select();
+                        const successful = document.execCommand('copy');
+                        document.body.removeChild(textArea);
+                        if (successful) {
+                            resolve();
+                        } else {
+                            reject(new Error('Copy command failed'));
+                        }
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            }
+        }
+
+        // Copy functionality for Demo Code Box
+        document.getElementById('btnCopyDemo').addEventListener('click', function() {
+            const codeText = document.getElementById('codeDemo').textContent;
+            copyToClipboard(codeText).then(() => {
+                const icon = this.querySelector('i');
+                const textSpan = this.querySelector('span');
+                
+                this.style.background = '#06b6d4';
+                icon.className = 'fa-solid fa-check';
+                if(textSpan) textSpan.textContent = ' 복사 완료!';
+
+                setTimeout(() => {
+                    this.style.background = 'rgba(255, 255, 255, 0.05)';
+                    icon.className = 'fa-regular fa-copy';
+                    if(textSpan) textSpan.textContent = ' 복사하기';
+                }, 2000);
+            }).catch(err => {
+                alert('복사에 실패했습니다: ' + err);
+            });
+        });
+
+        // Throttle scroll events via requestAnimationFrame for performance
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const header = document.getElementById('header');
+                    if (window.scrollY > 50) {
+                        header.classList.add('scrolled');
+                    } else {
+                        header.classList.remove('scrolled');
+                    }
+
+                    // Document read progress bar
+                    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const scrolled = (winScroll / height) * 100;
+                    document.getElementById('progressBar').style.width = scrolled + '%';
+
+                    // Update timeline line height progress
+                    updateTimelineProgressLine();
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        // Lightbox Image Popup Setup
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCaptionText = document.getElementById('lightboxCaptionText');
+        const lightboxCaptionStep = document.getElementById('lightboxCaptionStep');
+        
+        document.querySelectorAll('.step-image-wrapper').forEach(wrapper => {
+            wrapper.addEventListener('click', function() {
+                const img = this.querySelector('img');
+                const card = this.closest('.step-card');
+                const title = card.querySelector('.step-title').textContent;
+                const badge = card.querySelector('.step-badge').textContent;
+
+                lightboxImg.src = img.src;
+                lightboxCaptionText.textContent = title;
+                lightboxCaptionStep.textContent = badge;
+                lightbox.classList.add('active');
+            });
+        });
+
+        document.getElementById('lightboxClose').addEventListener('click', () => {
+            lightbox.classList.remove('active');
+        });
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                lightbox.classList.remove('active');
+            }
+        });
+
+        // Intersection Observer to active steps and cards as they enter viewport
+        const stepObserverOptions = {
+            root: null,
+            threshold: 0.1,
+            // Trigger active state when 35% of the card is visible from top/bottom
+            rootMargin: '-20% 0px -35% 0px'
+        };
+
+        const stepObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    const card = entry.target.querySelector('.step-card');
+                    if (card) card.classList.add('active');
+                    
+                    updateDotNavActive(entry.target.id);
+                } else {
+                    // Remove active for the timeline node fade out effect when scrolled away
+                    entry.target.classList.remove('active');
+                }
+            });
+        }, stepObserverOptions);
+
+        document.querySelectorAll('.step-container').forEach(step => {
+            stepObserver.observe(step);
+        });
+
+        // Auto generation of Right Dot Navigation
+        const dotNav = document.getElementById('dotNav');
+        const steps = document.querySelectorAll('.step-container');
+
+        steps.forEach((step, index) => {
+            const stepNum = index + 1;
+            const title = step.querySelector('.step-title').textContent;
+            
+            const dot = document.createElement('div');
+            dot.className = 'dot-item';
+            dot.setAttribute('data-target', step.id);
+            if (index === 0) dot.classList.add('active');
+
+            const tooltip = document.createElement('span');
+            tooltip.className = 'dot-tooltip';
+            tooltip.textContent = `Step ${String(stepNum).padStart(2, '0')}: ${title}`;
+            
+            dot.appendChild(tooltip);
+            
+            dot.addEventListener('click', () => {
+                step.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+            dotNav.appendChild(dot);
+        });
+
+        function updateDotNavActive(stepId) {
+            document.querySelectorAll('.dot-item').forEach(dot => {
+                if (dot.getAttribute('data-target') === stepId) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        // Timeline dynamic line scaling based on scroll (no reflow loops)
+        function updateTimelineProgressLine() {
+            const timeline = document.getElementById('timeline');
+            const progressLine = document.getElementById('timelineProgressLine');
+            if (!timeline || !progressLine) return;
+            
+            const rect = timeline.getBoundingClientRect();
+            const viewHeight = window.innerHeight;
+            
+            // Total height of the timeline section
+            const totalHeight = rect.height;
+            // How much of the timeline has scrolled past the middle of the screen
+            let scrolled = (viewHeight / 2) - rect.top;
+            
+            if (scrolled < 0) scrolled = 0;
+            if (scrolled > totalHeight) scrolled = totalHeight;
+            
+            const percent = (scrolled / totalHeight) * 100;
+            progressLine.style.height = percent + '%';
+        }
+
+        // Run once on load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateTimelineProgressLine();
+        });
+    </script>
+</body>
+</html>
